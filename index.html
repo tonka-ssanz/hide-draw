@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSANZ Hide Draw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f5f6f2; --surface: #ffffff; --ink: #1d2420; --muted: #5d6a62; --line: #d9ded7;
+  --accent: #2f6b4f; --accent-ink: #ffffff; --accent-soft: #e3efe8; --warn: #8a5a12; --warn-soft: #f6ecd9; --stop: #a3332b;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141916; --surface: #1c2320; --ink: #e6ebe7; --muted: #9aa8a0; --line: #2f3933;
+    --accent: #6fbf95; --accent-ink: #0f1a14; --accent-soft: #213229; --warn: #e0b060; --warn-soft: #2e2618; --stop: #f0948a;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+[hidden] { display: none !important; }
+.wrap { max-width: 760px; margin: 0 auto; padding-inline: 16px; padding-block: 40px 64px; display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0; }
+h1 { font-family: var(--font-display); font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+a { color: var(--accent); }
+
+.banner { margin: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--warn); background: var(--warn-soft); color: var(--ink); font-size: 15px; }
+.banner b { color: var(--warn); }
+
+.panel { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.panel h2 { font-family: var(--font-display); font-size: 22px; margin: 0; }
+.panel > p { margin: 0; color: var(--muted); font-size: 15px; max-width: 64ch; }
+
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.form .wide { grid-column: 1 / -1; }
+.field { display: grid; gap: 3px; min-width: 0; }
+.field > span { font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+.orgown { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px 10px; margin-top: 6px; }
+.field.check { grid-template-columns: auto 1fr; align-items: start; gap: 10px; cursor: pointer; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--warn); background: var(--warn-soft); }
+.field.check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.field.check span { font-size: 14px; color: var(--ink); letter-spacing: 0; }
+@media (max-width: 600px) { .form, .orgown { grid-template-columns: minmax(0, 1fr); } }
+input[type=text], input[type=date], select { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.msgs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.msg { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; border-left: 4px solid var(--line); background: var(--bg); }
+.msg.stop { border-left-color: var(--stop); }
+.msg.info { border-left-color: var(--accent); }
+.msg .kind { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.msg.stop .kind { color: var(--stop); } .msg.info .kind { color: var(--accent); }
+.msg p { margin: 0; font-size: 15px; }
+.msg .fix { color: var(--muted); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: inherit; font-weight: 700; border-radius: 10px; padding: 11px 18px; cursor: pointer; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.note { font-size: 14px; color: var(--muted); margin: 0; }
+
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 15px; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.confirm-warn { margin: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--warn); background: var(--warn-soft); font-size: 15px; }
+
+/* The record */
+.record { display: grid; gap: 16px; }
+.record-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.record-head h2 { font-family: var(--font-display); font-size: 26px; margin: 0; }
+.tag { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-family: var(--font-mono); }
+table.hides { border-collapse: collapse; width: 100%; max-width: 420px; font-size: 17px; }
+table.hides th, table.hides td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+table.hides th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+table.hides td.n { text-align: center; font-family: var(--font-display); font-size: 24px; font-weight: 700; width: 90px; font-variant-numeric: tabular-nums; }
+table.hides tr.total td { border-bottom: 0; color: var(--muted); font-size: 15px; }
+table.hides tr.total td.n { font-size: 17px; }
+.already { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 15px; }
+.practice { color: var(--warn); font-weight: 700; }
+
+.lookup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.status { margin: 0; font-size: 15px; color: var(--muted); }
+
+.help { border-top: 1px solid var(--line); padding-top: 20px; display: grid; gap: 10px; font-size: 15px; }
+.help h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.help ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--muted); max-width: 66ch; }
+.help li b { color: var(--ink); }
+
+@media print {
+  @page { size: A4 portrait; margin: 18mm; }
+  :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --accent: #000; --accent-soft: #fff; }
+  body { background: #fff; }
+  .wrap { padding: 0; max-width: none; }
+  .wrap > *:not(#resultPanel) { display: none !important; }
+  #resultPanel { border: 0; padding: 0; }
+  #resultPanel .actions, #resultPanel .no-print { display: none !important; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">SSANZ trial tools</p>
+    <h1>SSANZ Hide Draw</h1>
+    <p class="lede">Draws how many hides go in each of the five searches at a Nosework Excellent trial: 3, 3, 3, 2 and 1, shared out at random (Nosework regulations 6(b)). Each trial is drawn once, and the draw is kept in the SSANZ record, where it can't be changed.</p>
+  </header>
+
+  <p class="banner" id="practiceBanner" hidden><b>Practice only.</b> This page isn't connected to the SSANZ record yet, so draws made here are <b>not real</b> and aren't kept. Don't use them for a trial.</p>
+
+  <!-- 1. Details -->
+  <section class="panel" id="formPanel" aria-labelledby="formTitle">
+    <h2 id="formTitle">Draw the hides</h2>
+    <p>Do this before entries close or before the running orders are set, once your trial is on the SSANZ events page.</p>
+    <div class="form">
+      <div class="field wide">
+        <span>Organisation running the trial</span>
+        <select id="org" aria-label="Organisation running the trial"></select>
+        <div class="orgown" id="orgOwn" hidden>
+          <label class="field" for="orgName"><span>Organisation name</span><input type="text" id="orgName" maxlength="80" autocomplete="off"></label>
+          <label class="field" for="orgId"><span>Org Ref ID · e.g. DF2302</span><input type="text" id="orgId" maxlength="12" autocomplete="off"></label>
+        </div>
+      </div>
+      <label class="field" for="trialNo"><span>Trial # of the Excellent trial · from the <a href="https://www.scentsports.nz/eventspage.php" target="_blank" rel="noopener">SSANZ events page</a></span><input type="text" id="trialNo" maxlength="16" autocomplete="off" placeholder="e.g. DF10261"></label>
+      <label class="field" for="date"><span>Trial date</span><input type="date" id="date"></label>
+      <label class="field wide check" id="dateOkField" hidden><input type="checkbox" id="dateOk"><span id="dateOkText"></span></label>
+      <label class="field wide" for="by"><span>Your name (recorded with the draw)</span><input type="text" id="by" maxlength="60" autocomplete="name"></label>
+    </div>
+    <ul class="msgs" id="formMsgs" aria-live="polite"></ul>
+    <div class="actions"><button class="primary" type="button" id="continue">Continue</button></div>
+  </section>
+
+  <!-- 2. Confirm -->
+  <section class="panel" id="confirmPanel" hidden aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Check, then draw</h2>
+    <dl class="facts" id="confirmFacts"></dl>
+    <p class="confirm-warn"><b>A trial can only be drawn once.</b> The draw is kept in the SSANZ record and can't be changed or drawn again. If something above is wrong, change it first. Only the SSANZ Organisation representative can cancel a draw made by mistake.</p>
+    <ul class="msgs" id="confirmMsgs" aria-live="polite"></ul>
+    <div class="actions">
+      <button class="primary" type="button" id="draw">Draw the hides</button>
+      <button type="button" id="back">Change the details</button>
+    </div>
+  </section>
+
+  <!-- 3. The record (also what prints) -->
+  <section class="panel record" id="resultPanel" hidden aria-live="polite">
+    <p class="eyebrow print-only">Scent Sports Association of New Zealand · SSANZ Hide Draw</p>
+    <div class="record-head">
+      <h2>Excellent hide draw</h2>
+      <span class="tag" id="rId"></span>
+    </div>
+    <p class="already" id="rAlready" hidden></p>
+    <dl class="facts" id="rFacts"></dl>
+    <table class="hides" id="rTable"></table>
+    <p class="note" id="rNote"></p>
+    <p class="note print-only" id="rPrinted"></p>
+    <div class="actions">
+      <button class="primary" type="button" id="print">Print or save as PDF</button>
+      <button type="button" id="again">Draw another trial</button>
+    </div>
+  </section>
+
+  <!-- Look up -->
+  <section class="panel" id="lookupPanel" aria-labelledby="lookupTitle">
+    <h2 id="lookupTitle">Look up a draw</h2>
+    <p>See the hides already drawn for a trial, e.g. to send to the judges again.</p>
+    <div class="lookup-row">
+      <label class="field" for="lookupNo"><span>Trial #</span><input type="text" id="lookupNo" maxlength="16" autocomplete="off" placeholder="e.g. DF10261"></label>
+      <button type="button" id="lookup">Look up</button>
+    </div>
+    <p class="status" id="lookupStatus" aria-live="polite"></p>
+  </section>
+
+  <section class="help">
+    <h3>Good to know</h3>
+    <ul>
+      <li><b>One draw per trial:</b> each Trial # can be drawn once. If you try again, the page shows the first draw instead. If a draw was made by mistake (e.g. the wrong Trial #), contact the SSANZ Organisation representative, who can cancel it so the trial can be drawn again.</li>
+      <li><b>Trial #:</b> your organisation's letters, the month and year, then the trial's number that month (Dogs First, October 2026, first trial: DF10261). Use the number of the Excellent trial on the SSANZ events page.</li>
+      <li><b>The 5th search</b> is the extra search your organisation chooses from Containers, Interior, Exterior and Vehicle. Choose it to suit your venue; the draw only says how many hides it has.</li>
+      <li><b>After the draw:</b> print it or save it as a PDF and give it to your judges. Judges tell handlers the number of hides in each search on the day (regulations 6(c)); don't share the draw with handlers before then.</li>
+      <li><b>The SSANZ record:</b> every draw is kept with the date and time, the Trial #, your organisation and your name. Member organisations can view it<span id="recordLink"></span>.</li>
+      <li><b>Trial Documents</b> asks for the hides in each Excellent search when you make the judging sheets. Use the numbers from this draw.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* =========================================================================
+   Settings
+   ========================================================================= */
+/* The web app address from the Google script (Deploy > Manage deployments > Web app URL).
+   Leave "" and the page runs as practice only: nothing is recorded. */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxErBYx6VWU5PzTY1vHzQGQAGfyOhvP4izmK8gY32jot10RfK6y-XB2AafeIFJ-tVvk/exec";
+/* Link to the SSANZ Hide Draw Record sheet (view only), shown in Good to know. "" for none. */
+const RECORD_URL = "https://docs.google.com/spreadsheets/d/1Ec4m7SxpUyZUhqpqIO9x29qmEdH_OsaHC-alzZqaTg4/edit?usp=sharing";
+/* SSANZ organisations: the same list as Trial Documents and Results Sheets (checked 17 Oct 2026). */
+const ORGANISATIONS = [
+  ["A.C.E Dog Training Ltd", "ACE1901"], ["CANINE.NZ Dog Training", "CDT2206"], ["Confident Canines", "CC2503"],
+  ["Dogs First", "DF2302"], ["Hastings Scentwork", "HBD2001"], ["Hide And Scent", "HAS2301"],
+  ["Horowhenua Dog Training Club", "HWH2004"], ["Hybrid Dog Training", "HDT1906"], ["K9 Kitea Scent", "KKW1907"],
+  ["K9 Scent Seekers", "K9SS2204"], ["K9 Scentwork NZ", "K9SW2502"], ["K9Scentcraft", "K9SC2503"],
+  ["Kenson K9 Solutions", "KKS1902"], ["More Than Dog Training", "ACA1905"], ["My Dog And Me", "MDAM2604"],
+  ["Noseworx", "NWH1903"], ["Scent Ways NZ", "SWNZ2603"], ["Scentral Dog Training", "ScDT2602"],
+  ["Sniffing With K9's", "SWK92601"], ["Tararua Allbreeds DTC", "TAD2301"], ["Taupo Scent Work", "TSW2604"],
+  ["Tauranga Nosework Team", "TNT2401"],
+];
+const SEARCHES = ["Containers", "Interior", "Exterior", "Vehicle", "5th search"];
+const SPLIT = [3, 3, 3, 2, 1];   // used by practice mode only; the real draw uses the record's Settings tab
+/* ======================= end of settings ======================= */
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const norm = v => String(v ?? "").trim().replace(/\s+/g, " ");
+const ORG_OWN = "__own";
+
+/* ---------- Org Ref ID and Trial # (the same checks as the other trial tools and the Google script) ---------- */
+const ORG_ID_RE = /^[A-Za-z][A-Za-z0-9]*\d{4}$/;
+const cleanCode = v => String(v ?? "").replace(/\s+/g, "");
+const orgPrefix = id => ORG_ID_RE.test(cleanCode(id)) ? cleanCode(id).slice(0, -4) : "";
+const trialPrefixes = id => { const p = orgPrefix(id), s = p.replace(/\d+$/, ""); return !p ? [] : (s && s !== p ? [p, s] : [p]); };
+const shownPrefix = id => trialPrefixes(id).slice(-1)[0] || "";
+const trialPrefixOf = (no, id) => trialPrefixes(id).find(p => cleanCode(no).slice(0, p.length).toUpperCase() === p.toUpperCase() && /^\d{5}$/.test(cleanCode(no).slice(p.length))) || "";
+function orgIdProblem(id) {
+  id = cleanCode(id);
+  if (!id) return "Choose your organisation (or type its Org Ref ID, e.g. DF2302).";
+  return ORG_ID_RE.test(id) ? "" : `Org Ref ID “${id}” should be your organisation's letters then 4 digits, e.g. DF2302.`;
+}
+function trialNoProblem(no, orgId) {
+  no = cleanCode(no);
+  if (!no) return "Type the Trial # from the SSANZ events page, e.g. DF10261.";
+  const p = shownPrefix(orgId);
+  if (p) {
+    if (trialPrefixOf(no, orgId)) return "";
+    if (!trialPrefixes(orgId).some(q => no.slice(0, q.length).toUpperCase() === q.toUpperCase())) return `Trial # ${no} doesn't start with ${p}, your organisation's letters.`;
+    return `Trial # ${no} should be ${p} then 5 digits, e.g. ${p}10261.`;
+  }
+  return /^[A-Za-z][A-Za-z0-9]*\d{5}$/.test(no) ? "" : `Trial # ${no} should be your organisation's letters then 5 digits, e.g. DF10261.`;
+}
+function fixTrialNo(no, orgId) { no = cleanCode(no); const p = trialPrefixOf(no, orgId); return p ? p + no.slice(p.length) : no; }
+function parseISO(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.getMonth() === Number(m[2]) - 1 ? d : null;
+}
+function trialNoDateNote(no, orgId, iso) {
+  no = cleanCode(no);
+  const p = trialPrefixOf(no, orgId), d = parseISO(iso);
+  if (!p || !d) return "";
+  const mmyy = String(d.getMonth() + 1).padStart(2, "0") + String(d.getFullYear()).slice(2);
+  return no.slice(p.length, p.length + 4) === mmyy ? "" :
+    `Trial # ${no} doesn't match the date: Trial #s for ${MONTHS[d.getMonth()]} ${d.getFullYear()} start ${p}${mmyy} (letters, month, year, then the trial's number).`;
+}
+const longDate = iso => { const d = parseISO(iso); return d ? `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : norm(iso); };
+/* Today in New Zealand, as YYYY-MM-DD. */
+function nzToday() {
+  const p = new Intl.DateTimeFormat("en-NZ", { timeZone: "Pacific/Auckland", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const g = t => (p.find(x => x.type === t) || {}).value;
+  return `${g("year")}-${g("month")}-${g("day")}`;
+}
+
+/* ---------- Talking to the SSANZ record (the Google script) ---------- */
+const PRACTICE = !SCRIPT_URL;
+const practiceStore = [];
+async function call(params) {
+  if (PRACTICE) return practiceCall(params);
+  const url = SCRIPT_URL + "?" + new URLSearchParams(params).toString();
+  let res;
+  try { res = await fetch(url, { redirect: "follow" }); }
+  catch (e) { throw new Error("The SSANZ record couldn't be reached.|Check your internet connection and try again."); }
+  if (!res.ok) throw new Error(`The SSANZ record didn't answer (error ${res.status}).|Try again in a few minutes. If it keeps happening, report it.`);
+  try { return await res.json(); }
+  catch (e) { throw new Error("The SSANZ record sent back something unexpected.|Try again in a few minutes. If it keeps happening, report it."); }
+}
+/* Practice mode: the same answers as the script, kept only in this page until it's reloaded. */
+function practiceCall(q) {
+  const find = t => practiceStore.find(d => d.trial.toUpperCase() === cleanCode(t).toUpperCase()) || null;
+  if (q.action === "lookup") return { ok: true, trial: cleanCode(q.trial), draw: find(q.trial), voided: 0 };
+  if (q.action === "draw") {
+    const old = find(q.trial);
+    if (old) return { ok: true, existing: true, draw: old };
+    const a = SPLIT.slice(), r = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    const now = new Date();
+    const draw = { id: "PRACTICE", at: now.toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }),
+      trial: cleanCode(q.trial), date: q.date, orgId: q.orgId, org: q.orgName, by: q.by, searches: SEARCHES.map((s, i) => ({ name: s, hides: a[i] })), status: "Valid" };
+    practiceStore.push(draw);
+    return { ok: true, existing: false, draw };
+  }
+  return { ok: false, problems: [{ text: "Unknown request.", fix: "" }] };
+}
+const splitErr = e => { const [text, fix] = String(e && e.message || e).split("|"); return { text, fix: fix || "" }; };
+
+/* ---------- Page ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, attrs = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v != null && v !== false) e.setAttribute(k, v === true ? "" : v);
+  }
+  children.flat().forEach(c => c != null && e.append(c));
+  return e;
+}
+function showMsgs(ul, msgs) {
+  ul.textContent = "";
+  msgs.forEach(m => ul.append(el("li", { class: "msg " + (m.type || "stop") },
+    el("span", { class: "kind", text: m.type === "info" ? "Note" : "Needs fixing" }), el("p", { text: m.text }), m.fix ? el("p", { class: "fix", text: m.fix }) : null)));
+}
+const S = { org: null, shown: false };
+
+function fillOrgs() {
+  const sel = $("org");
+  sel.append(new Option("Choose your organisation…", ""));
+  [...ORGANISATIONS].sort((a, b) => a[0].localeCompare(b[0], "en", { sensitivity: "base" })).forEach(([n, id]) => sel.append(new Option(`${n} · ${id}`, id)));
+  sel.append(new Option("Not in the list (type it)…", ORG_OWN));
+}
+/* The details typed so far. */
+function details() {
+  const o = S.org || { name: "", id: "" };
+  return { orgName: norm(o.name), orgId: cleanCode(o.id), trial: fixTrialNo($("trialNo").value, o.id), date: $("date").value, by: norm($("by").value), dateOk: $("dateOk").checked ? "1" : "" };
+}
+/* Problems with the details (the script checks them again). */
+function problems(d) {
+  const out = [], add = (text, fix) => out.push({ text, fix: fix || "" });
+  if (!S.org || !d.orgName) add(S.org && S.org.own ? "Type your organisation's name." : "Choose your organisation.");
+  const op = S.org ? orgIdProblem(d.orgId) : ""; if (op) add(op);
+  const tp = S.org && !op ? trialNoProblem(d.trial, d.orgId) : "";
+  if (tp) add(tp, "Copy it from the SSANZ events page.");
+  if (!parseISO(d.date)) add("Choose the trial date.");
+  else if (d.date < nzToday()) add("The trial date has passed.", "Hides are drawn before the trial. Check the date.");
+  if (S.org && !op && !tp && parseISO(d.date) && trialNoDateNote(d.trial, d.orgId, d.date) && !d.dateOk) add("The Trial # doesn't match the trial date.", "Check both. If they're right, tick the box above.");
+  if (!d.by) add("Type your name.");
+  return out;
+}
+function renderDateOk() {
+  const d = details();
+  const note = S.org && !orgIdProblem(d.orgId) && !trialNoProblem(d.trial, d.orgId) ? trialNoDateNote(d.trial, d.orgId, d.date) : "";
+  $("dateOkField").hidden = !note;
+  if (!note) $("dateOk").checked = false;
+  $("dateOkText").textContent = note ? `${note} Tick here if the Trial # and the date are both right.` : "";
+}
+function refresh() { renderDateOk(); if (S.shown) showMsgs($("formMsgs"), problems(details())); }
+
+$("org").addEventListener("change", e => {
+  const v = e.target.value;
+  if (!v) S.org = null;
+  else if (v === ORG_OWN) S.org = { name: $("orgName").value, id: cleanCode($("orgId").value), own: true };
+  else { const [name, id] = ORGANISATIONS.find(([, x]) => x === v); S.org = { name, id, own: false }; }
+  $("orgOwn").hidden = !(S.org && S.org.own);
+  if (S.org) $("trialNo").value = fixTrialNo($("trialNo").value, S.org.id);
+  refresh();
+  if (S.org && S.org.own) $("orgName").focus();
+});
+$("orgName").addEventListener("input", e => { if (S.org && S.org.own) { S.org.name = e.target.value; refresh(); } });
+$("orgId").addEventListener("input", e => { if (S.org && S.org.own) { S.org.id = cleanCode(e.target.value); refresh(); } });
+["trialNo", "date", "by"].forEach(id => $(id).addEventListener("input", refresh));
+$("trialNo").addEventListener("change", e => { e.target.value = fixTrialNo(e.target.value, S.org ? S.org.id : ""); refresh(); });
+$("dateOk").addEventListener("change", refresh);
+
+function setBusy(btn, busy, text) { btn.disabled = busy; if (text) btn.textContent = text; }
+
+/* Continue: check the details, then see whether the trial has already been drawn. */
+$("continue").addEventListener("click", async () => {
+  S.shown = true;
+  const d = details(), probs = problems(d);
+  showMsgs($("formMsgs"), probs);
+  if (probs.length) return;
+  $("trialNo").value = d.trial;
+  setBusy($("continue"), true, "Checking…");
+  try {
+    const r = await call({ action: "lookup", trial: d.trial });
+    if (!r.ok) return showMsgs($("formMsgs"), r.problems || []);
+    if (r.draw) return showRecord(r.draw, "already");
+    showConfirm(d);
+  } catch (e) { showMsgs($("formMsgs"), [splitErr(e)]); }
+  finally { setBusy($("continue"), false, "Continue"); }
+});
+
+function showConfirm(d) {
+  const dl = $("confirmFacts"); dl.textContent = "";
+  [["Organisation", `${d.orgName} (${d.orgId})`], ["Trial #", d.trial], ["Trial date", longDate(d.date)], ["Drawn by", d.by]]
+    .forEach(([k, v]) => dl.append(el("dt", { text: k }), el("dd", { text: v })));
+  $("confirmMsgs").textContent = "";
+  $("formPanel").hidden = true; $("confirmPanel").hidden = false; $("resultPanel").hidden = true;
+  $("draw").focus();
+}
+$("back").addEventListener("click", () => { $("confirmPanel").hidden = true; $("formPanel").hidden = false; $("trialNo").focus(); });
+
+$("draw").addEventListener("click", async () => {
+  const d = details();
+  setBusy($("draw"), true, "Drawing…"); $("back").disabled = true;
+  try {
+    const r = await call({ action: "draw", ...d });
+    if (!r.ok) return showMsgs($("confirmMsgs"), r.problems || []);
+    showRecord(r.draw, r.existing ? "already" : "new");
+  } catch (e) { showMsgs($("confirmMsgs"), [splitErr(e)]); }
+  finally { setBusy($("draw"), false, "Draw the hides"); $("back").disabled = false; }
+});
+
+/* The record: on screen and printed. how = "new" | "already" | "lookup" */
+function showRecord(dr, how) {
+  const practice = PRACTICE || dr.id === "PRACTICE";
+  $("rId").textContent = practice ? "PRACTICE – NOT REAL" : `Draw ${dr.id}`;
+  const already = $("rAlready");
+  already.hidden = how !== "already";
+  already.textContent = how === "already" ? `Trial # ${dr.trial} has already been drawn${dr.at ? ` (${dr.at})` : ""}${dr.by ? ` by ${dr.by}` : ""}. A trial is only drawn once, so this is its draw.` : "";
+  const dl = $("rFacts"); dl.textContent = "";
+  [["Trial #", dr.trial], ["Organisation", [dr.org, dr.orgId ? `(${dr.orgId})` : ""].filter(Boolean).join(" ")], ["Trial date", dr.date ? longDate(dr.date) : ""],
+   ["Drawn by", dr.by], ["Drawn at", dr.at ? `${dr.at} (NZ time)` : ""]]
+    .filter(([, v]) => norm(v)).forEach(([k, v]) => dl.append(el("dt", { text: k }), el("dd", { text: v })));
+  const t = $("rTable"); t.textContent = "";
+  const total = dr.searches.reduce((a, s) => a + (Number(s.hides) || 0), 0);
+  t.append(el("thead", {}, el("tr", {}, el("th", { text: "Search" }), el("th", { text: "Hides", style: "text-align:center" }))),
+    el("tbody", {}, dr.searches.map(s => el("tr", {}, el("td", { text: s.name }), el("td", { class: "n", text: String(s.hides) }))),
+      el("tr", { class: "total" }, el("td", { text: "Total" }), el("td", { class: "n", text: String(total) }))));
+  $("rNote").textContent = practice
+    ? "PRACTICE ONLY: this draw isn't recorded and must not be used for a trial."
+    : "Kept in the SSANZ Hide Draw record and can't be changed. Give this to your judges. The 5th search is the extra search your organisation chose. If this draw was made by mistake, contact the SSANZ Organisation representative.";
+  $("rNote").classList.toggle("practice", practice);
+  $("rPrinted").textContent = `Printed ${new Date().toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", dateStyle: "medium", timeStyle: "short" })} from SSANZ Hide Draw.`;
+  $("formPanel").hidden = true; $("confirmPanel").hidden = true; $("resultPanel").hidden = false;
+  $("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("print").addEventListener("click", () => window.print());
+$("again").addEventListener("click", () => {
+  $("resultPanel").hidden = true; $("formPanel").hidden = false;
+  $("trialNo").value = ""; $("date").value = ""; $("dateOk").checked = false; S.shown = false;
+  $("formMsgs").textContent = ""; renderDateOk(); $("trialNo").focus();
+});
+
+/* Look up */
+async function lookup() {
+  const no = cleanCode($("lookupNo").value);
+  const st = $("lookupStatus");
+  if (!no) { st.textContent = "Type a Trial #."; return; }
+  $("lookup").disabled = true; st.textContent = "Looking…";
+  try {
+    const r = await call({ action: "lookup", trial: no });
+    if (!r.ok) { st.textContent = (r.problems || []).map(p => p.text).join(" "); return; }
+    if (!r.draw) { st.textContent = `Trial # ${no} hasn't been drawn yet${r.voided ? ` (an earlier draw was cancelled by SSANZ)` : ""}.`; return; }
+    st.textContent = "";
+    showRecord(r.draw, "lookup");
+  } catch (e) { const p = splitErr(e); st.textContent = `${p.text} ${p.fix}`; }
+  finally { $("lookup").disabled = false; }
+}
+$("lookup").addEventListener("click", lookup);
+$("lookupNo").addEventListener("keydown", e => { if (e.key === "Enter") lookup(); });
+
+fillOrgs();
+$("date").min = nzToday();
+$("practiceBanner").hidden = !PRACTICE;
+if (RECORD_URL) $("recordLink").append(" in the ", el("a", { href: RECORD_URL, target: "_blank", rel: "noopener", text: "SSANZ Hide Draw record" }), " (view only)");
+</script>
+</body>
+</html>
