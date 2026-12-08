@@ -460,6 +460,9 @@ $("lookupNo").addEventListener("keydown", e => { if (e.key === "Enter") lookup()
 fillOrgs();
 $("date").min = nzToday();
 $("practiceBanner").hidden = !PRACTICE;
+/* Opened from Trial Documents with ?trial=DF10261: show that trial's draw (or say it hasn't been drawn). */
+const askedTrial = cleanCode(new URLSearchParams(location.search).get("trial") || "");
+if (askedTrial) { $("lookupNo").value = askedTrial; $("trialNo").value = askedTrial; lookup().then(() => { if ($("resultPanel").hidden) $("lookupPanel").scrollIntoView({ block: "start" }); }); }
 if (RECORD_URL) $("recordLink").append(" in the ", el("a", { href: RECORD_URL, target: "_blank", rel: "noopener", text: "SSANZ Hide Draw record" }), " (view only)");
 </script>
 </body>
